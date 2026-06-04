@@ -1,0 +1,202 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Primary Colors */
+    --color-primary: #1B2845; /* Deep Navy */
+    --color-primary-foreground: #FFFFFF; /* Pure White */
+    
+    /* Secondary Colors */
+    --color-secondary: #C5A572; /* Warm Gold */
+    --color-secondary-foreground: #1B2845; /* Deep Navy */
+    
+    /* Accent Colors */
+    --color-accent: #2E5A8F; /* Trust Blue */
+    --color-accent-foreground: #FFFFFF; /* Pure White */
+    
+    /* Neutral Colors */
+    --color-background: #FFFFFF; /* Pure White */
+    --color-foreground: #3A3D42; /* Charcoal */
+    
+    /* Muted Colors */
+    --color-muted: #F5F5F5; /* Soft Cream */
+    --color-muted-foreground: #8B8D91; /* Silver Gray */
+    
+    /* Card Colors */
+    --color-card: #FFFFFF; /* Pure White */
+    --color-card-foreground: #3A3D42; /* Charcoal */
+    
+    /* Popover Colors */
+    --color-popover: #FFFFFF; /* Pure White */
+    --color-popover-foreground: #3A3D42; /* Charcoal */
+    
+    /* Border & Input */
+    --color-border: #8B8D91; /* Silver Gray */
+    --color-input: #8B8D91; /* Silver Gray */
+    --color-ring: #C5A572; /* Warm Gold */
+    
+    /* Status Colors */
+    --color-success: #10B981; /* green-500 */
+    --color-success-foreground: #FFFFFF; /* white */
+    
+    --color-warning: #F59E0B; /* amber-500 */
+    --color-warning-foreground: #FFFFFF; /* white */
+    
+    --color-error: #EF4444; /* red-500 */
+    --color-error-foreground: #FFFFFF; /* white */
+    
+    --color-destructive: #EF4444; /* red-500 */
+    --color-destructive-foreground: #FFFFFF; /* white */
+  }
+}
+
+@layer utilities {
+  /* Custom Animations */
+  @keyframes float {
+    0%, 100% { 
+      transform: translateY(0) translateZ(0); 
+      opacity: 0.6; 
+    }
+    50% { 
+      transform: translateY(-20px) translateZ(50px); 
+      opacity: 1; 
+    }
+  }
+  
+  @keyframes draw-arc {
+    to { 
+      stroke-dashoffset: 0; 
+    }
+  }
+  
+  @keyframes spin-slow {
+    from { 
+      transform: rotateY(0deg); 
+    }
+    to { 
+      transform: rotateY(360deg); 
+    }
+  }
+  
+  @keyframes pulse-glow {
+    0%, 100% { 
+      opacity: 0.6; 
+      transform: scale(1); 
+    }
+    50% { 
+      opacity: 1; 
+      transform: scale(1.1); 
+    }
+  }
+  
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  .animate-draw-arc {
+    animation: draw-arc 2s ease-out forwards;
+  }
+  
+  .animate-spin-slow {
+    animation: spin-slow 60s linear infinite;
+  }
+  
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  .animate-fade-in-up {
+    animation: fade-in-up 0.7s ease-out forwards;
+  }
+  
+  /* Glassmorphism */
+  .glass-light {
+    background: rgba(248, 246, 243, 0.9); /* Soft Cream */
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  
+  .glass-dark {
+    background: rgba(27, 40, 69, 0.8); /* Deep Navy */
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  
+  /* Hero Gradient Mask */
+  .hero-mask {
+    background: linear-gradient(
+      180deg,
+      rgba(27, 40, 69, 0.3) 0%,
+      rgba(27, 40, 69, 0.1) 50%,
+      rgba(255, 255, 255, 1) 100%
+    );
+  }
+  
+  /* Card Shadow System */
+  .card-shadow {
+    box-shadow: 0 4px 20px -2px rgba(27, 40, 69, 0.05);
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  
+  .card-shadow:hover {
+    box-shadow: 0 20px 40px -4px rgba(27, 40, 69, 0.08);
+    transform: translateY(-4px);
+  }
+  
+  /* No Scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  /* Preserve 3D Transform */
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+}
+
+/* Custom Scrollbar - Simax Theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F6F3; /* Soft Cream */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5A572; /* Warm Gold */
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A18A5E; /* Darker Gold */
+}
+
+/* Selection Color */
+::selection {
+  background: #C5A572; /* Warm Gold */
+  color: #FFFFFF; /* white */
+}
+
+::-moz-selection {
+  background: #C5A572; /* Warm Gold */
+  color: #FFFFFF; /* white */
+}
