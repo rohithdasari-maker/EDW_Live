@@ -484,3 +484,7 @@ sudo docker image prune -f
 **GCP firewall:** The VM has `http-server` and `https-server` network tags, which open ports 80 and 443 automatically via GCP's default firewall rules.
 
 **BigQuery auth:** No service account JSON file. The VM's attached service account authenticates automatically via the GCE metadata server. This works inside Docker because both containers use `network_mode: host`.
+
+
+
+Backend by Rohith Dasari
