@@ -6,7 +6,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
 
-const API_BASE = process.env.NEXT_PUBLIC_PHARMA_API_URL || 'http://localhost:8000';
+const API_BASE = process.env.NEXT_PUBLIC_PHARMA_API_URL || '';
 
 interface ChartConfig {
   type: 'kpi' | 'bar' | 'line' | 'pie';
@@ -41,8 +41,8 @@ const QUICK_QUERIES = [
     id: 'inventory',
     category: 'Inventory',
     queries: [
-      { label: "All Stock Levels", q: "Show all current inventory levels" },
-      { label: "Low Stock Alerts", q: "Which products are below reorder level?" },
+      { label: "Top 5 Highest Stock", q: "Top 5 products with highest stocks in inventory" },
+      { label: "Top 5 Lowest Stock",  q: "Top 5 products with lowest stocks in inventory" },
     ],
   },
   {
@@ -80,6 +80,99 @@ const PREDICT_KW = ['predict', 'forecast', 'tomorrow', 'next week', 'next month'
 function isPrediction(q: string) {
   const l = q.toLowerCase();
   return PREDICT_KW.some((k) => l.includes(k));
+}
+
+// ── Advisory / suggestion detection ──────────────────────────────
+
+const ADVISORY_KW = ['how to', 'how can', 'how do', 'improve', 'better', 'suggest', 'recommend', 'strategy', 'tips', 'ways to', 'advice', 'optimize', 'increase', 'boost', 'what can', 'what should', 'help me', 'should i'];
+
+function isAdvisory(q: string) {
+  const l = q.toLowerCase();
+  return ADVISORY_KW.some((k) => l.includes(k));
+}
+
+function generateSuggestions(_question: string, result: QueryResult): string[] {
+  const { data, columns, chart_config } = result;
+  if (data.length === 0) return [];
+  const { x_col, y_cols } = chart_config;
+  const yCol = y_cols[0];
+  const xCol = x_col;
+
+  // ── Single-row KPI result (e.g. "how to make germany sales better" → totals) ──
+  if (data.length === 1) {
+    const row = data[0];
+    const tips: string[] = [];
+    const numCols = columns.filter(c => typeof row[c] === 'number');
+    if (numCols.length === 0) return [];
+
+    const revenue = columns.find(c => c.includes('revenue'));
+    const profit  = columns.find(c => c.includes('profit'));
+    const units   = columns.find(c => c.includes('unit') || c.includes('quantity'));
+
+    const rev = revenue ? row[revenue] as number : null;
+    const pft = profit  ? row[profit]  as number : null;
+    const qty = units   ? row[units]   as number : null;
+
+    if (rev !== null) {
+      tips.push(`Current revenue is ${formatValue(rev)}. To grow it, focus on expanding the highest-margin product lines, running targeted promotions on top-selling SKUs, and entering adjacent customer segments or geographies.`);
+    }
+    if (rev !== null && pft !== null) {
+      const margin = Math.round((pft / rev) * 100);
+      if (margin < 20) {
+        tips.push(`Profit margin is ${margin}% — below the 20% pharma benchmark. Review product mix, renegotiate supplier costs, or adjust pricing on low-margin SKUs to improve bottom-line performance.`);
+      } else {
+        tips.push(`Profit margin is ${margin}% — healthy for the sector. Protect pricing power on premium products and control cost growth as you scale volume to sustain this level.`);
+      }
+    }
+    if (qty !== null && rev !== null && qty > 0) {
+      const perUnit = Math.round(rev / qty);
+      tips.push(`Average revenue per unit is ${formatValue(perUnit)}. Shifting product mix toward higher-value formats (e.g. branded over generic, specialist over OTC) can grow revenue without needing volume increases.`);
+    }
+    if (tips.length === 0) {
+      tips.push(`To improve performance in this segment, identify which products or regions are underperforming, review pricing strategy, and strengthen distribution in areas with low coverage.`);
+    }
+    return tips;
+  }
+
+  // ── Multi-row result (ranked comparison) ────────────────────────
+  if (!yCol || !xCol) return [];
+  const numericRows = data.filter(r => typeof r[yCol] === 'number');
+  if (numericRows.length < 2) return [];
+
+  const sorted = [...numericRows].sort((a, b) => (b[yCol] as number) - (a[yCol] as number));
+  const total = numericRows.reduce((s, r) => s + (r[yCol] as number), 0);
+  const avg = total / numericRows.length;
+  const topN = Math.min(3, sorted.length);
+  const top = sorted.slice(0, topN);
+  const bottom = sorted.slice(-Math.min(3, Math.max(0, sorted.length - topN)));
+  const metric = formatLabel(yCol);
+  const dim = formatLabel(xCol);
+  const tips: string[] = [];
+
+  const topNames = top.map(r => String(r[xCol])).join(', ');
+  tips.push(`Double down on top performers — ${topNames} lead ${metric} (best: ${formatValue(top[0][yCol])}). Prioritise these in marketing spend, supply allocation, and sales incentives.`);
+
+  if (sorted.length > 3) {
+    const botNames = bottom.map(r => String(r[xCol])).join(', ');
+    tips.push(`Investigate underperformers — ${botNames} sit at the bottom (lowest: ${formatValue(bottom[bottom.length - 1][yCol])}). Determine whether the cause is pricing, distribution, awareness, or product fit before cutting investment.`);
+  }
+
+  if (total > 0) {
+    const topShare = Math.round(((top[0][yCol] as number) / total) * 100);
+    if (topShare > 35) {
+      tips.push(`Reduce concentration risk — ${String(top[0][xCol])} drives ${topShare}% of total ${metric}. Diversifying growth reduces exposure if this single driver softens.`);
+    } else {
+      tips.push(`Your ${metric} is healthy across ${dim}s (average: ${formatValue(avg)}). Sustain this balance while gradually lifting the middle tier closer to the top performers.`);
+    }
+  }
+
+  const aboveAvg = sorted.filter(r => (r[yCol] as number) > avg * 1.2).length;
+  const belowAvg = sorted.filter(r => (r[yCol] as number) < avg * 0.8).length;
+  if (aboveAvg > 0 && belowAvg > 0) {
+    tips.push(`${aboveAvg} ${dim}${aboveAvg > 1 ? 's' : ''} outperform the average by 20%+ while ${belowAvg} underperform by 20%+. Rebalancing budget toward high-performers may yield faster ${metric} growth.`);
+  }
+
+  return tips;
 }
 
 function deriveHistoricalQuestion(q: string): { question: string; granularity: 'daily' | 'monthly' | 'quarterly' } {
@@ -509,7 +602,7 @@ export default function ExplorePharmaModal({ isOpen, onClose }: Props) {
 
   if (!isOpen) return null;
 
-  const showTable = result && !loading && result.data.length > 0 && result.chart_config.type !== 'kpi';
+  const showTable = result && !loading && result.data.length > 0 && result.chart_config.type !== 'kpi' && result._forecastCount !== 1;
 
   return (
     <>
@@ -852,21 +945,23 @@ export default function ExplorePharmaModal({ isOpen, onClose }: Props) {
                       {result._forecastKPIs.map((kpi, i) => (
                         <div key={i} className="rounded-xl p-4" style={{ background: 'rgba(197,165,114,0.06)', border: '1px solid rgba(197,165,114,0.2)' }}>
                           <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'rgba(248,246,243,0.38)', letterSpacing: '0.1em' }}>
-                            Forecast — {kpi.label}
+                            {result._forecastCount === 1 ? "Tomorrow's Prediction" : `Forecast — ${kpi.label}`}
                           </p>
                           <p className="font-serif text-2xl font-bold" style={{ color: '#C5A572' }}>
                             {formatValue(kpi.value)}
                           </p>
                           <p className="text-xs mt-1" style={{ color: 'rgba(197,165,114,0.45)' }}>
-                            {formatLabel(kpi.col)} · linear regression
+                            {result._forecastCount === 1
+                              ? `Predicted daily ${formatLabel(kpi.col).toLowerCase()} · linear regression`
+                              : `${formatLabel(kpi.col)} · linear regression`}
                           </p>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  {/* Chart / KPI */}
-                  {result.data.length > 0 && (
+                  {/* Chart / KPI — skip historical chart for tomorrow-only forecasts */}
+                  {result.data.length > 0 && result._forecastCount !== 1 && (
                     <DataChart result={
                       chartTypeOverride && chartTypeOverride !== result.chart_config.type
                         ? { ...result, chart_config: { ...result.chart_config, type: chartTypeOverride } }
@@ -885,6 +980,36 @@ export default function ExplorePharmaModal({ isOpen, onClose }: Props) {
                   {showTable && (
                     <DataTable result={result} />
                   )}
+
+                  {/* Insights & Recommendations — shown for advisory questions using existing data */}
+                  {!result._forecastCount && isAdvisory(activeQuery ?? '') && (() => {
+                    const tips = generateSuggestions(activeQuery ?? '', result);
+                    if (!tips.length) return null;
+                    return (
+                      <div className="mx-5 mb-4 rounded-xl overflow-hidden" style={{ border: '1px solid rgba(197,165,114,0.18)' }}>
+                        <div className="px-4 py-3" style={{ background: 'rgba(197,165,114,0.07)', borderBottom: '1px solid rgba(197,165,114,0.1)' }}>
+                          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: '#C5A572' }}>
+                            Insights &amp; Recommendations
+                          </span>
+                        </div>
+                        <div className="px-4 py-4 space-y-3">
+                          {tips.map((tip, i) => (
+                            <div key={i} className="flex gap-3">
+                              <span
+                                className="shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold"
+                                style={{ background: 'rgba(197,165,114,0.12)', color: '#C5A572' }}
+                              >
+                                {i + 1}
+                              </span>
+                              <p className="text-sm leading-relaxed" style={{ color: 'rgba(248,246,243,0.7)' }}>
+                                {tip}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="pb-4" />
                 </div>

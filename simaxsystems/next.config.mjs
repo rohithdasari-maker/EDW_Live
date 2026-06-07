@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
   productionBrowserSourceMaps: true,
   distDir: process.env.DIST_DIR || '.next',
 
@@ -30,6 +31,19 @@ const nextConfig = {
         hostname: 'img.rocket.new',
       },
     ],
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: '/api/query',
+        destination: 'http://localhost:8000/api/query',
+      },
+      {
+        source: '/api/cache/clear',
+        destination: 'http://localhost:8000/api/cache/clear',
+      },
+    ];
   },
 
   async redirects() {
