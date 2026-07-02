@@ -8,8 +8,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Next.js with Tailwind CSS',
-  description: 'A boilerplate project with Next.js and Tailwind CSS',
+  title: 'Simax Systems',
+  description: 'Pharmaceutical Data Intelligence by Simax Systems',
   icons: {
     icon: [
       { url: '/assets/images/9-1770649546600.png', type: 'image/png' }

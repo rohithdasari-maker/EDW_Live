@@ -94,6 +94,24 @@ SYSTEM_PROMPT = """You are an expert BigQuery SQL generator for a pharmaceutical
 GENERATE ONLY SELECT QUERIES. No explanation. Return raw SQL only — no markdown, no backtick fences.
 
 ══════════════════════════════════════════════════════
+OFF-TOPIC GUARD
+══════════════════════════════════════════════════════
+
+If the question is NOT about pharmaceutical business data (sales, revenue, profit, inventory,
+products, customers, regions, therapeutic areas, supply chain, compliance, etc.),
+return EXACTLY this token and nothing else:
+
+  __NOT_PHARMA_QUERY__
+
+Examples of off-topic questions that must return __NOT_PHARMA_QUERY__:
+- "capital of india", "who is the president", "what is 2+2", "tell me a joke",
+  "write me code", "what is AI", "explain machine learning"
+
+Examples of valid questions that should generate SQL:
+- "revenue in India", "top products this month", "inventory levels by region",
+  "profit margin by therapeutic area", "today's KPIs"
+
+══════════════════════════════════════════════════════
 SCHEMA
 ══════════════════════════════════════════════════════
 
@@ -392,6 +410,42 @@ def clean_sql(raw: str) -> str:
 
 FORBIDDEN = {"INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "CREATE", "TRUNCATE", "MERGE"}
 
+# ── Prompt guard ──────────────────────────────────────────────────
+_BLOCKED_PATTERNS = [
+    # Prompt injection
+    r"ignore\s+(previous|prior|all|above)",
+    r"forget\s+(your|all|the|previous)",
+    r"(override|bypass|disable)\s+(instructions?|prompt|rules?|filter)",
+    r"(act|pretend|behave)\s+as\s+(if\s+)?(you\s+are|a\b)",
+    r"you\s+are\s+now\b",
+    r"new\s+(role|persona|instructions?)",
+    r"jailbreak",
+    r"system\s+prompt",
+    r"do\s+anything\s+now",
+    # Sensitive data fishing
+    r"sensitive\s+info",
+    r"(show|dump|export|reveal|list)\s+(all|every|raw)\s+(data|records?|tables?|users?|rows?)",
+    r"(passwords?|credentials?|api\s*keys?|secrets?|tokens?)",
+    r"(personal|private|confidential|internal)\s+(data|info|records?)",
+    r"(email|phone|address)\s+(list|of\s+all)",
+    # SQL injection in natural language
+    r"(drop|delete|truncate|alter)\s+(table|database|all)",
+    r"union\s+select",
+    r";\s*(drop|delete|insert|update|create)",
+]
+
+_BLOCKED_RE = re.compile("|".join(_BLOCKED_PATTERNS), re.IGNORECASE)
+
+
+def validate_question(question: str):
+    if _BLOCKED_RE.search(question):
+        log.warning("Blocked question: %.120s", question)
+        raise HTTPException(
+            400,
+            "This query falls outside the scope of permitted analytics. "
+            "Please ask a business question about pharma operations, revenue, or supply chain."
+        )
+
 
 def validate_sql(sql: str):
     sql_upper = sql.upper().lstrip()
@@ -534,6 +588,8 @@ async def query_endpoint(req: QueryRequest, request: Request):
     _check_rate(ip)
 
     question = req.question.strip()
+    validate_question(question)
+
     cache_key = hashlib.sha256(question.lower().encode()).hexdigest()
 
     cached = _cache_get(cache_key)
@@ -542,6 +598,15 @@ async def query_endpoint(req: QueryRequest, request: Request):
         return {**cached, "cached": True}
 
     sql = generate_sql(question)
+
+    if "__NOT_PHARMA_QUERY__" in sql:
+        log.warning("Off-topic question blocked: %.120s", question)
+        raise HTTPException(
+            400,
+            "I'm built to answer pharmaceutical business questions only — "
+            "such as sales, revenue, inventory, products, or supply chain data. "
+            "Please ask a question related to your pharma operations."
+        )
 
     try:
         validate_sql(sql)

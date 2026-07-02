@@ -4,72 +4,113 @@ interface JourneyStep {
   id: string;
   step: number;
   title: string;
-  duration: string;
+  duration?: string;
   activities: string[];
 }
 
-const journeySteps: JourneyStep[] = [
+const edwPhase: JourneyStep[] = [
   {
     id: 'step_1',
     step: 1,
-    title: 'Pharma Assessment',
-    duration: '2-4 weeks',
+    title: 'Pre-Discovery',
+    duration: '~ 2 weeks',
     activities: [
-      'Complete system audit (ERP, WMS, CRM, legacy systems)',
-      'Stakeholder interviews across departments',
-      'Current reporting and compliance process analysis',
-      'Data quality and integration gap assessment'
+      'Initial assessment of current systems and business goals',
     ]
   },
   {
     id: 'step_2',
     step: 2,
-    title: 'Architecture Planning',
-    duration: '3-4 weeks',
+    title: 'Discovery & Architecture',
     activities: [
-      'Batch traceability data model design',
-      'Compliance and audit trail architecture',
-      'Technology platform selection and sizing',
-      'Security and access control framework'
+      'Data discovery',
+      'Architecture overview',
+      'High-level architecture',
+      'Low-level architecture',
+      'Project scope definition',
     ]
   },
   {
     id: 'step_3',
     step: 3,
-    title: 'Building Integrations',
-    duration: '8-12 weeks',
+    title: 'Data Integration',
     activities: [
-      'Core data warehouse infrastructure setup',
-      'ETL pipeline development for all source systems',
-      'Batch traceability and compliance modules',
-      'Data quality validation and testing'
+      'Source system integration',
+      'Data ingestion',
+      'ETL / ELT pipelines',
     ]
   },
   {
     id: 'step_4',
     step: 4,
-    title: 'Dashboard Development',
-    duration: '6-8 weeks',
+    title: 'Data Modeling',
     activities: [
-      'Executive leadership dashboards',
-      'Supply chain and operations analytics',
-      'Regulatory and quality compliance reports',
-      'User acceptance testing and refinement'
+      'Conceptual model',
+      'Logical model',
+      'Physical model',
     ]
   },
+];
+
+const biPhase: JourneyStep[] = [
   {
     id: 'step_5',
     step: 5,
-    title: 'Validation & Training',
-    duration: '4-6 weeks',
+    title: 'BI & Analytics',
     activities: [
-      'System validation and compliance verification',
-      'User training across all stakeholder groups',
-      'Documentation and standard operating procedures',
-      'Go-live support and ongoing optimization'
+      'Dashboards',
+      'Analytics',
+      'Reporting',
     ]
-  }
+  },
 ];
+
+function PhaseLabel({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-4 mb-8">
+      <div className="h-px flex-1 bg-gold/30" />
+      <span className="text-gold text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded border border-gold/30 bg-gold/10 whitespace-nowrap">
+        {label}
+      </span>
+      <div className="h-px flex-1 bg-gold/30" />
+    </div>
+  );
+}
+
+function StepCard({ step, index, total }: { step: JourneyStep; index: number; total: number }) {
+  return (
+    <div className="relative">
+      {index < total - 1 && (
+        <div className="absolute left-8 top-20 w-0.5 h-full bg-gold/30" />
+      )}
+      <div className="flex gap-6">
+        <div className="flex-shrink-0">
+          <div className="w-16 h-16 rounded-full bg-gold border-4 border-navy flex items-center justify-center relative z-10">
+            <span className="text-navy text-2xl font-bold">{step.step}</span>
+          </div>
+        </div>
+        <div className="flex-1 bg-white/5 border border-white/10 rounded-2xl p-8 hover:border-gold/30 transition-all">
+          <div className="flex items-start justify-between mb-4">
+            <h3 className="font-serif text-white text-2xl font-bold">{step.title}</h3>
+            {step.duration && (
+              <span className="bg-gold/20 text-gold text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded">
+                {step.duration}
+              </span>
+            )}
+          </div>
+          <ul className="space-y-3">
+            {step.activities.map((activity, i) => (
+              <li key={i} className="flex items-start text-white/80 text-base leading-[1.6]">
+                <CheckCircleIcon className="w-5 h-5 text-gold mr-3 flex-shrink-0 mt-0.5" />
+                <span>{activity}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function PharmaClientJourneySection() {
   return (
@@ -85,56 +126,20 @@ export default function PharmaClientJourneySection() {
           </p>
         </div>
 
-        {/* Timeline Steps */}
-        <div className="space-y-8">
-          {journeySteps.map((step, index) => (
-            <div key={step.id} className="relative">
-              {/* Connecting Line */}
-              {index < journeySteps.length - 1 && (
-                <div className="absolute left-8 top-20 w-0.5 h-full bg-gold/30"></div>
-              )}
-
-              <div className="flex gap-6">
-                {/* Step Number Circle */}
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 rounded-full bg-gold border-4 border-navy flex items-center justify-center relative z-10">
-                    <span className="text-navy text-2xl font-bold">{step.step}</span>
-                  </div>
-                </div>
-
-                {/* Step Content */}
-                <div className="flex-1 bg-white/5 border border-white/10 rounded-2xl p-8 hover:border-gold/30 transition-all">
-                  <div className="flex items-start justify-between mb-4">
-                    <h3 className="font-serif text-white text-2xl font-bold">{step.title}</h3>
-                    <span className="bg-gold/20 text-gold text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded">
-                      {step.duration}
-                    </span>
-                  </div>
-
-                  <ul className="space-y-3">
-                    {step.activities.map((activity, actIndex) => (
-                      <li key={actIndex} className="flex items-start text-white/80 text-base leading-[1.6]">
-                        <CheckCircleIcon className="w-5 h-5 text-gold mr-3 flex-shrink-0 mt-0.5" />
-                        <span>{activity}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
+        {/* EDW Phase */}
+        <PhaseLabel label="EDW Phase" />
+        <div className="space-y-8 mb-14">
+          {edwPhase.map((step, index) => (
+            <StepCard key={step.id} step={step} index={index} total={edwPhase.length} />
           ))}
         </div>
 
-        {/* Timeline Summary */}
-        <div className="mt-12 text-center">
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-8">
-            <p className="text-white text-lg leading-[1.7]">
-              <span className="text-gold font-bold">Total Timeline:</span> 6-9 months from assessment to full production deployment
-            </p>
-            <p className="text-white/70 text-sm mt-2">
-              Timeline varies based on system complexity, data volume, and organizational readiness.
-            </p>
-          </div>
+        {/* BI & Analytics Phase */}
+        <PhaseLabel label="BI & Analytics Phase" />
+        <div className="space-y-8">
+          {biPhase.map((step, index) => (
+            <StepCard key={step.id} step={step} index={index} total={biPhase.length} />
+          ))}
         </div>
       </div>
     </section>

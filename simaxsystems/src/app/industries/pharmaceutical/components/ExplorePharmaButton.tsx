@@ -1,15 +1,22 @@
 'use client';
 
 import { useState } from 'react';
+import PharmaLoginModal from './PharmaLoginModal';
 import ExplorePharmaModal from './ExplorePharmaModal';
 
 export default function ExplorePharmaButton() {
-  const [open, setOpen] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showDashboard, setShowDashboard] = useState(false);
+
+  function handleLoginSuccess() {
+    setShowLogin(false);
+    setShowDashboard(true);
+  }
 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => setShowLogin(true)}
         className="w-full max-w-sm sm:w-auto mx-auto sm:mx-0 font-bold text-base sm:text-lg px-6 sm:px-10 py-3.5 sm:py-4 rounded-lg transition-all duration-300 hover:scale-105"
         style={{
           background: 'transparent',
@@ -27,7 +34,17 @@ export default function ExplorePharmaButton() {
       >
         Explore Pharma
       </button>
-      <ExplorePharmaModal isOpen={open} onClose={() => setOpen(false)} />
+
+      <PharmaLoginModal
+        isOpen={showLogin}
+        onClose={() => setShowLogin(false)}
+        onSuccess={handleLoginSuccess}
+      />
+
+      <ExplorePharmaModal
+        isOpen={showDashboard}
+        onClose={() => setShowDashboard(false)}
+      />
     </>
   );
 }

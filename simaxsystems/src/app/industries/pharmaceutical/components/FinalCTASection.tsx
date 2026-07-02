@@ -109,8 +109,8 @@ export default function FinalCTASection() {
                     <div className="text-white/60 text-xs font-semibold uppercase tracking-wider mb-1">
                       Phone
                     </div>
-                    <a href="tel:+1234567890" className="text-white text-base font-medium hover:text-gold transition-colors">
-                      +1 (234) 567-8900
+                    <a href="tel:+917893066401" className="text-white text-base font-medium hover:text-gold transition-colors">
+                      +91 7893 066 401
                     </a>
                   </div>
                 </div>

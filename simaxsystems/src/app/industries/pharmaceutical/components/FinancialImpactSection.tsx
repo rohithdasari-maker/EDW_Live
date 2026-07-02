@@ -70,8 +70,8 @@ export default function FinancialImpactSection() {
                 <thead>
                   <tr className="border-b-2 border-navy">
                     <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">Metric</th>
-                    <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">Before EDW</th>
-                    <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">After EDW</th>
+                    <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">Legacy Approach</th>
+                    <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">Simax EDW</th>
                     <th className="text-left py-4 px-4 font-serif text-navy text-lg font-bold">Improvement</th>
                   </tr>
                 </thead>

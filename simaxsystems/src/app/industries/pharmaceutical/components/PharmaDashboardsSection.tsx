@@ -7,7 +7,7 @@ export default function PharmaDashboardsSection() {
 
   const dashboards = [
     {
-      title: 'CEO / CFO DASHBOARD',
+      title: 'Executive Dashboard',
       subtitle: 'Executive Pharma Intelligence',
       svg: (
         <svg viewBox="0 0 700 420" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
