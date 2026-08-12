@@ -18,8 +18,12 @@ services:
         # Default is localhost:8000 which works because both containers
         # share the host network — the browser hits the VM's IP:8000 directly.
         NEXT_PUBLIC_PHARMA_API_URL: ${NEXT_PUBLIC_PHARMA_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_CALENDLY_URL: ${NEXT_PUBLIC_CALENDLY_URL}
     image: edw-frontend:latest
     restart: always
     network_mode: host
+    environment:
+      # Read at request time by src/app/api/contact/route.ts — no rebuild needed if this changes.
+      - CONTACT_WEBHOOK_URL=${CONTACT_WEBHOOK_URL}
     depends_on:
       - backend
