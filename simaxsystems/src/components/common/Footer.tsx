@@ -149,19 +149,19 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <PhoneIcon className="w-5 h-5 text-[#C5A572] flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-1">
-                  <a href="tel:+917702128723" className="text-sm text-gray-300 hover:text-[#C5A572] transition-colors duration-300">
-                    +91 7702 128 723
-                  </a>
                   <a href="tel:+917893066401" className="text-sm text-gray-300 hover:text-[#C5A572] transition-colors duration-300">
-                    +91 7893 066 401
+                   +91-78930 66401
+                  </a>
+                  <a href="tel:+917702128723" className="text-sm text-gray-300 hover:text-[#C5A572] transition-colors duration-300">
+                    +91 77021 28723
                   </a>
                 </div>
               </li>
               <li className="flex items-start gap-3">
                 <MapPinIcon className="w-5 h-5 text-[#C5A572] flex-shrink-0 mt-0.5" />
                 <span className="text-sm text-gray-300">
-                  123 Enterprise Blvd, Suite 500<br />
-                  San Francisco, CA 94105
+                  9th Floor, RMZ Latitude, Hebbal Kempapura<br />
+                 Bengaluru, Karnataka, India - 560024
                 </span>
               </li>
               <li className="flex items-start gap-3">
