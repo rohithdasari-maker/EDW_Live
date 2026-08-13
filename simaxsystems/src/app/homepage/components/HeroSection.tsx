@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 
 interface GlobeNode {
   id: string;
@@ -104,9 +105,12 @@ export default function HeroSection() {
           </p>
 
           <div className="mt-2 sm:mt-4 flex justify-start">
-            <button className="w-full sm:w-auto min-h-[48px] bg-secondary hover:bg-secondary/90 text-primary px-6 sm:px-8 py-4 text-sm font-semibold uppercase tracking-[1.5px] transition-all rounded-md shadow-lg hover:shadow-xl active:scale-[0.98] lg:hover:scale-105 duration-300">
-              Schedule Diagnostic Call
-            </button>
+            <Link
+  href="/contact"
+  className="inline-flex items-center justify-center w-full sm:w-auto min-h-[48px] bg-secondary hover:bg-secondary/90 text-primary px-6 sm:px-8 py-4 text-sm font-semibold uppercase tracking-[1.5px] transition-all rounded-md shadow-lg hover:shadow-xl active:scale-[0.98] lg:hover:scale-105 duration-300"
+>
+  Schedule Diagnostic Call
+</Link>
           </div>
         </div>
 
